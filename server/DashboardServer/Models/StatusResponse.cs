@@ -1,4 +1,4 @@
-namespace MainProcess.Models;
+namespace DashboardServer.Models;
 
 public class StatusResponse
 {

@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using MainProcess.Models;
+using DashboardServer.Models;
 
-namespace MainProcess.Services;
+namespace DashboardServer.Services;
 
 public class SystemStatusService
 {

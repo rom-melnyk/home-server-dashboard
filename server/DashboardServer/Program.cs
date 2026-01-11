@@ -1,4 +1,4 @@
-using MainProcess.Services;
+using DashboardServer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

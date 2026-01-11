@@ -7,23 +7,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Server (ASP.NET 8.0):**
 ```bash
 # Build
-dotnet build server/MainProcess/MainProcess.csproj
+dotnet build server/DashboardServer/DashboardServer.csproj
 
 # Run in development
-dotnet run --project server/MainProcess/MainProcess.csproj
+dotnet run --project server/DashboardServer/DashboardServer.csproj
 
 # Publish for Linux deployment
-dotnet publish server/MainProcess/MainProcess.csproj -c Release -r linux-x64
+dotnet publish server/DashboardServer/DashboardServer.csproj -c Release -r linux-x64
 ```
 
 **Client (Vue.js):**
-The client folder is currently empty. When set up, it will use Vue.js + Tailwind + Vite + TypeScript. Build output should be placed in `server/MainProcess/wwwroot/` for static file serving.
+The client folder is currently empty. When set up, it will use Vue.js + Tailwind + Vite + TypeScript. Build output should be placed in `server/DashboardServer/wwwroot/` for static file serving.
 
 ## Architecture
 
 This is a home server dashboard with a client-server architecture designed to run on Ubuntu Server.
 
-### Server (`server/MainProcess/`)
+### Server (`server/DashboardServer/`)
 
 ASP.NET 8.0 Web API that:
 - Serves SPA static files from `wwwroot/` on port 8080
@@ -46,7 +46,8 @@ ASP.NET 8.0 Web API that:
 
 ### Deployment
 
-Both server processes run as Linux `systemd` services. The planned Updater process will handle `git pull` for automatic updates.
+Server runs as a Linux `systemd` service.
 
 Deployment script:
-1. Build the client for Prroduction into `./server/MainProcess/wwwroot` (to be done later).
+1. Build the Client for Production into `./server/DashboardServer/wwwroot` (to be done later).
+1. Build the Server for Production into `./release`
