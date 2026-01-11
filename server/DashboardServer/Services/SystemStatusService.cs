@@ -45,9 +45,13 @@ public class SystemStatusService
     public async Task<CommandResult> ExecuteCommandAsync(string command, CancellationToken cancellationToken = default)
     {
         var result = new CommandResult { Command = command };
+        var timeout = TimeSpan.FromSeconds(5);
 
         try
         {
+            using var timeoutCts = new CancellationTokenSource(timeout);
+            using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
+
             using var process = new Process
             {
                 StartInfo = new ProcessStartInfo
@@ -63,16 +67,22 @@ public class SystemStatusService
 
             process.Start();
 
-            var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
-            var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
+            var outputTask = process.StandardOutput.ReadToEndAsync(linkedCts.Token);
+            var errorTask = process.StandardError.ReadToEndAsync(linkedCts.Token);
 
-            await process.WaitForExitAsync(cancellationToken);
+            await process.WaitForExitAsync(linkedCts.Token);
 
             result.Output = await outputTask;
             result.Error = await errorTask;
             result.ExitCode = process.ExitCode;
 
             _logger.LogDebug("Executed command '{Command}' with exit code {ExitCode}", command, result.ExitCode);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning("Command '{Command}' timed out after {Timeout}s", command, timeout.TotalSeconds);
+            result.Error = $"Command timed out after {timeout.TotalSeconds}s";
+            result.ExitCode = -1;
         }
         catch (Exception ex)
         {
