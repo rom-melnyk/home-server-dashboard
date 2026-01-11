@@ -42,6 +42,11 @@ ASP.NET 8.0 Web API that:
 - `ServerVersion` - Version string included in responses
 - Kestrel endpoint on port 8080
 
+**Runtime override:** `/etc/home-server-dashboard/appsettings.json` (optional) can override any settings. Changes are picked up automatically without restart.
+
 ### Deployment
 
 Both server processes run as Linux `systemd` services. The planned Updater process will handle `git pull` for automatic updates.
+
+Deployment script:
+1. Build the client for Prroduction into `./server/MainProcess/wwwroot` (to be done later).

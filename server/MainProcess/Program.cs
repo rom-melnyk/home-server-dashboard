@@ -2,6 +2,12 @@ using MainProcess.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Add optional runtime configuration from /etc/home-server-dashboard/
+builder.Configuration.AddJsonFile(
+    "/etc/home-server-dashboard/appsettings.json",
+    optional: true,
+    reloadOnChange: true);
+
 // Add services
 builder.Services.AddSingleton<SystemStatusService>();
 
