@@ -1,0 +1,19 @@
+[Unit]
+Description=Home Server Dashboard
+After=network.target
+
+[Service]
+Type=exec
+WorkingDirectory=/opt/home-server-dashboard
+ExecStart=/opt/home-server-dashboard/DashboardServer
+Restart=always
+RestartSec=10
+
+User=www-data
+Group=www-data
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
+
+[Install]
+WantedBy=multi-user.target

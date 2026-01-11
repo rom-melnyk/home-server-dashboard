@@ -68,8 +68,17 @@ The SPA page acts in following way:
 
 ### Deployment
 
-Server runs as a Linux `systemd` service.
+The Dashboard application runs on a server named `home-server`. Consider the dev machine has pre-configures SSH access to the `home-server`.
+Home server runs the `DashboardServer` as a Linux `systemd` service. The `DashboardServer` code is located in one of Linux standars places for 3rd-party apps.
 
-Deployment script:
+The Deployment consists of 2 parts.
+
+**On the `home-server`** (AKA Production machine):
+There is a `systemd` service running the `DashboardServer`.
+
+**Deployment script** on the dev machine:
 1. Build the Client for Production into `./server/DashboardServer/wwwroot`.
-1. Build the Server for Production into `./release`
+1. Build the Server for Production into `./release`.
+1. Zip the release into a `release.zip` using `-9`.
+1. `scp` the `release.zip` to the app directory on the `home-server`.
+1. Run the `"service stop; unzip; service start"` on the `home-server` via SSH.
