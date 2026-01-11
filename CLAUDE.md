@@ -27,24 +27,20 @@ This is a home server dashboard with a client-server architecture designed to ru
 
 ASP.NET 8.0 Web API that:
 - Serves SPA static files from `wwwroot/` on port 8080
-- Provides real-time system status via WebSocket at `/ws`
-- Exposes HTTP endpoint at `/api/status` for polling
+- Exposes HTTP endpoint at `/api/status` for polling (client determines refresh frequency)
 - Executes shell commands (`df -h`, `free -h`, `mount`, etc.) to gather system metrics
 
 **Key components:**
-- `Program.cs` - Minimal API setup with WebSocket middleware and SPA fallback routing
+- `Program.cs` - Minimal API setup with SPA fallback routing
 - `Services/SystemStatusService.cs` - Executes shell commands and returns structured results. Commands are configurable via `appsettings.json` under `StatusCommands`
-- `Services/StatusBroadcastService.cs` - Background service that broadcasts status to all WebSocket clients at configurable intervals (`BroadcastIntervalSeconds`)
-- `WebSockets/WebSocketHandler.cs` - Manages WebSocket connections with support for "refresh" command from clients
 - `Models/StatusResponse.cs` - Response DTOs wrapping command output with `serverVersion`, `timestamp`, and `data` containing command results
 
 ### Configuration
 
 `appsettings.json` configures:
 - `StatusCommands` - Dictionary of named shell commands to execute
-- `BroadcastIntervalSeconds` - WebSocket broadcast frequency (default 30s)
 - `ServerVersion` - Version string included in responses
-- Kestrel endpoints on ports 8080 (HTTP) and 8081 (WebSocket)
+- Kestrel endpoint on port 8080
 
 ### Deployment
 
