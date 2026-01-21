@@ -3,7 +3,7 @@ set -e
 
 APP_NAME="home-server-dashboard"
 REMOTE_HOST="home-server"
-REMOTE_APP_DIR="/opt/$APP_NAME"
+REMOTE_APP_DIR="/opt/$APP_NAME/bin"
 
 echo "=== Building Client ==="
 cd client
@@ -23,6 +23,6 @@ echo "=== Uploading to $REMOTE_HOST ==="
 scp release.zip "$REMOTE_HOST:$REMOTE_APP_DIR/"
 
 echo "=== Deploying on $REMOTE_HOST ==="
-ssh "$REMOTE_HOST" "cd $REMOTE_APP_DIR && sudo systemctl stop $APP_NAME && unzip -o release.zip && rm release.zip && sudo systemctl start $APP_NAME"
+ssh "$REMOTE_HOST" "cd $REMOTE_APP_DIR && sudo -S systemctl stop $APP_NAME && unzip -o release.zip && rm release.zip && sudo -S systemctl start $APP_NAME"
 
 echo "=== Deployment complete ==="
