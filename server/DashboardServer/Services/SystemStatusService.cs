@@ -1,10 +1,13 @@
 using System.Diagnostics;
+using System.Text.Json;
 using DashboardServer.Models;
 
 namespace DashboardServer.Services;
 
 public class SystemStatusService
 {
+    private const string OverrideConfigPath = "/etc/home-server-dashboard/appsettings.json";
+
     private readonly ILogger<SystemStatusService> _logger;
     private readonly IConfiguration _configuration;
 
@@ -22,6 +25,28 @@ public class SystemStatusService
         _configuration = configuration;
     }
 
+    private Dictionary<string, string>? GetOverrideCommands()
+    {
+        if (!File.Exists(OverrideConfigPath))
+            return null;
+
+        try
+        {
+            var json = File.ReadAllText(OverrideConfigPath);
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("StatusCommands", out var commandsElement))
+            {
+                return commandsElement.Deserialize<Dictionary<string, string>>();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to read override config from {Path}", OverrideConfigPath);
+        }
+
+        return null;
+    }
+
     public async Task<StatusResponse> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         var response = new StatusResponse
@@ -31,7 +56,9 @@ public class SystemStatusService
             Data = new Dictionary<string, CommandResult>()
         };
 
-        var commands = _configuration.GetSection("StatusCommands").Get<Dictionary<string, string>>()
+        // Override config overwrites StatusCommands entirely (not merged)
+        var commands = GetOverrideCommands()
+            ?? _configuration.GetSection("StatusCommands").Get<Dictionary<string, string>>()
             ?? _defaultCommands;
 
         foreach (var (key, command) in commands)

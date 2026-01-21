@@ -38,7 +38,9 @@ onUnmounted(() => {
 
 <template>
   <div class="min-h-screen p-4">
-    <h1 class="text-2xl font-normal mb-4">Home Server Dashboard</h1>
+    <header class="mb-4 mx-[1em]">
+      <h1 class="text-2xl font-normal">Home Server Dashboard</h1>
+    </header>
 
     <div v-if="loading" class="text-center p-8">
       Loading...
@@ -57,8 +59,8 @@ onUnmounted(() => {
       />
     </div>
 
-    <div v-if="status" class="text-sm opacity-60 mt-4">
+    <footer v-if="status" class="text-sm opacity-60 mt-4 mx-[1em]">
       Server v{{ status.serverVersion }} | Last update: {{ new Date(status.timestamp).toLocaleTimeString() }}
-    </div>
+    </footer>
   </div>
 </template>
